@@ -16,26 +16,35 @@ router = APIRouter()
 
 @router.post("/triage/classify", response_model=ClassifyResponse)
 async def classify_single(body: ClassifyRequest, request: Request):
-    """Classify a single news item through the triage engine."""
-    profile = UserProfile(role=body.role, tech_stack=body.tech_stack, focus_areas=body.focus_areas)
+    """Classify a single article using the basket system."""
+    profile = UserProfile(
+        role=body.role,
+        field=body.field,
+        professional_topics=body.professional_topics,
+        interest_topics=body.interest_topics,
+        block_topics=body.block_topics,
+    )
     item = NewsItem(title=body.title, content=body.content)
 
     results = await triage_news_batch([item], profile, request.app.state.anthropic)
 
     if not results:
         return ClassifyResponse(
-            tier=TriageTier.NOISE,
+            basket="noise",
             relevance_score=0.0,
-            reasoning="Classification failed",
-            neutralized_title=body.title,
+            title=body.title,
+            summary="Classification failed",
+            reasoning="No result from triage engine",
         )
 
     r = results[0]
+    basket_map = {TriageTier.CORE: "basket1", TriageTier.SHELL: "basket2", TriageTier.NOISE: "noise"}
     return ClassifyResponse(
-        tier=r.tier,
+        basket=basket_map[r.tier],
         relevance_score=r.relevance_score,
+        title=r.neutralized_title,
+        summary=r.summary,
         reasoning=r.reasoning,
-        neutralized_title=r.neutralized_title,
         is_serendipity=r.is_serendipity,
     )
 

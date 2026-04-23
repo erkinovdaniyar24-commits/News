@@ -5,7 +5,7 @@ import redis.asyncio as redis
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import health, news, triage
+from app.api.routes import health, triage, profile, digest
 from app.core.config import settings
 
 
@@ -26,9 +26,9 @@ app = FastAPI(
     title="SanityShield API",
     description=(
         "Cognitive immune system for information overload. "
-        "Filters, triages, and neutralizes news to protect mental bandwidth."
+        "Saves your profile, hunts relevant news, classifies into baskets."
     ),
-    version="1.0.0",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
@@ -40,6 +40,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(health.router, prefix="/api/v1", tags=["health"])
-app.include_router(news.router, prefix="/api/v1", tags=["news"])
-app.include_router(triage.router, prefix="/api/v1", tags=["triage"])
+app.include_router(health.router,   prefix="/api/v1", tags=["health"])
+app.include_router(profile.router,  prefix="/api/v1", tags=["profile"])
+app.include_router(digest.router,   prefix="/api/v1", tags=["digest"])
+app.include_router(triage.router,   prefix="/api/v1", tags=["triage"])

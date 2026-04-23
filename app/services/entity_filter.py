@@ -7,14 +7,13 @@ def apply_entity_filter(
 ) -> tuple[list[NewsItem], list[NewsItem]]:
     """
     Split items into (entity_protected, regular).
-    Entity-protected items bypass the noise filter and go directly to CORE tier.
-    This prevents accidentally blocking news about the user's clients, family, or
-    companies they explicitly monitor.
+    Articles mentioning any entity from entity_whitelist bypass Claude
+    and go directly to Basket 1 (CORE) with relevance_score=1.0.
     """
-    if not profile.monitored_entities:
+    if not profile.entity_whitelist:
         return [], list(items)
 
-    entities_lower = [e.lower().strip() for e in profile.monitored_entities if e.strip()]
+    entities_lower = [e.lower().strip() for e in profile.entity_whitelist if e.strip()]
     protected: list[NewsItem] = []
     regular: list[NewsItem] = []
 
